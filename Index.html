@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Quick App Launcher · Android intents</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0b0f1a;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .launcher-card {
+            max-width: 780px;
+            width: 100%;
+            background: #141a26;
+            border-radius: 36px;
+            padding: 28px 22px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            border: 1px solid #2a3442;
+        }
+
+        h1 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #f0f4fa;
+            margin-bottom: 8px;
+            padding-left: 6px;
+        }
+
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: 0 6px;
+            color: #8b9bb5;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #253040;
+            padding-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            background: #1e2a3a;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #a6c1ff;
+            border: 1px solid #2d3f55;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6c81a0;
+            margin: 22px 0 12px 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title span {
+            background: #1e2a3a;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #8ba8e0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .app-btn {
+            background: #1b2330;
+            border: 1px solid #2a3547;
+            border-radius: 20px;
+            padding: 14px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: 0.15s ease;
+            color: #e2e9f5;
+            font-weight: 500;
+            box-shadow: 0 5px 0 #0d121b;
+            border-bottom: 1px solid #2d3d52;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0d121b;
+            background: #1e293b;
+            border-color: #3e526a;
+        }
+
+        .app-icon {
+            font-size: 1.9rem;
+            line-height: 1;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+        }
+
+        .app-name {
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-align: center;
+            letter-spacing: -0.01em;
+            word-break: break-word;
+            max-width: 100%;
+            color: #baceff;
+            line-height: 1.2;
+        }
+
+        .app-pkg {
+            font-size: 0.55rem;
+            color: #62748c;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+            width: 100%;
+            padding: 0 4px;
+        }
+
+        .custom-section {
+            background: #0e131d;
+            border-radius: 26px;
+            padding: 18px 16px 16px;
+            margin-bottom: 16px;
+            margin-top: 24px;
+            border: 1px solid #222d3d;
+        }
+
+        .custom-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #7186a3;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .intent-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .intent-input-area textarea {
+            background: #0b1018;
+            border: 1px solid #253244;
+            border-radius: 20px;
+            padding: 16px 18px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.8rem;
+            color: #ccddfa;
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+            transition: 0.15s;
+            line-height: 1.5;
+            letter-spacing: 0.2px;
+        }
+
+        .intent-input-area textarea:focus {
+            border-color: #3f6bb0;
+            box-shadow: 0 0 0 2px rgba(64, 128, 255, 0.2);
+        }
+
+        .intent-input-area textarea::placeholder {
+            color: #4b5e78;
+            font-size: 0.75rem;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #28364a;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #dfe9fc;
+            cursor: pointer;
+            transition: 0.15s;
+            border-bottom: 2px solid #10161f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1 1 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            background: #1f2c3e;
+        }
+
+        .btn-primary {
+            background: #2f4b7a;
+            border-bottom-color: #142233;
+            color: white;
+            box-shadow: 0 4px 12px rgba(47, 75, 122, 0.4);
+        }
+
+        .btn-primary:active {
+            background: #223a5e;
+        }
+
+        .btn-secondary {
+            background: #1e2838;
+            border-bottom-color: #0d121b;
+            color: #b7c9e8;
+        }
+
+        .hint {
+            font-size: 0.72rem;
+            color: #5e718b;
+            padding: 10px 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hint code {
+            background: #1d2738;
+            padding: 3px 8px;
+            border-radius: 30px;
+            font-family: monospace;
+            color: #a5bff0;
+            font-size: 0.7rem;
+            border: 1px solid #2b3b52;
+        }
+
+        footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.68rem;
+            color: #3f5068;
+            padding: 0 10px;
+        }
+
+        .warning-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #f5b042;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #1f2a38;
+            margin: 14px 0 10px;
+        }
+
+        .small-note {
+            font-size: 0.6rem;
+            color: #43566e;
+            text-align: right;
+            padding-right: 8px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="launcher-card">
+        <h1>
+            <span>⚡</span> Intent Launcher
+        </h1>
+        <div class="subhead">
+            <span>quick open · android apps</span>
+            <span class="badge">intent://</span>
+        </div>
+
+        <!-- ============ SAMSUNG SPECIFIC ============ -->
+        <div class="section-title">
+            <span>🧿</span> Samsung <span>One UI</span>
+        </div>
+        <div class="grid">
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.lool;end" target="_blank" rel="noopener">
+                <span class="app-icon">🌐</span>
+                <span class="app-name">Samsung Internet</span>
+                <span class="app-pkg">com.samsung.android.lool</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.messaging;end" target="_blank" rel="noopener">
+                <span class="app-icon">💬</span>
+                <span class="app-name">Samsung Messages</span>
+                <span class="app-pkg">com.samsung.android.messaging</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.dialer;end" target="_blank" rel="noopener">
+                <span class="app-icon">📞</span>
+                <span class="app-name">Samsung Phone</span>
+                <span class="app-pkg">com.samsung.android.dialer</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.calendar;end" target="_blank" rel="noopener">
+                <span class="app-icon">📅</span>
+                <span class="app-name">Samsung Calendar</span>
+                <span class="app-pkg">com.samsung.android.calendar</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.notes;end" target="_blank" rel="noopener">
+                <span class="app-icon">📝</span>
+                <span class="app-name">Samsung Notes</span>
+                <span class="app-pkg">com.samsung.android.app.notes</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.gallery3d;end" target="_blank" rel="noopener">
+                <span class="app-icon">🖼️</span>
+                <span class="app-name">Samsung Gallery</span>
+                <span class="app-pkg">com.samsung.android.gallery3d</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.video;end" target="_blank" rel="noopener">
+                <span class="app-icon">🎬</span>
+                <span class="app-name">Samsung Video</span>
+                <span class="app-pkg">com.samsung.android.video</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.reminder;end" target="_blank" rel="noopener">
+                <span class="app-icon">⏰</span>
+                <span class="app-name">Samsung Reminder</span>
+                <span class="app-pkg">com.samsung.android.app.reminder</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.forest;end" target="_blank" rel="noopener">
+                <span class="app-icon">🌿</span>
+                <span class="app-name">Digital Wellbeing</span>
+                <span class="app-pkg">com.samsung.android.forest</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.game.gamehome;end" target="_blank" rel="noopener">
+                <span class="app-icon">🎮</span>
+                <span class="app-name">Game Launcher</span>
+                <span class="app-pkg">com.samsung.android.game.gamehome</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.oneconnect;end" target="_blank" rel="noopener">
+                <span class="app-icon">🏠</span>
+                <span class="app-name">SmartThings</span>
+                <span class="app-pkg">com.samsung.android.oneconnect</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.watchmanager;end" target="_blank" rel="noopener">
+                <span class="app-icon">⌚</span>
+                <span class="app-name">Galaxy Wearable</span>
+                <span class="app-pkg">com.samsung.android.app.watchmanager</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.sharelive;end" target="_blank" rel="noopener">
+                <span class="app-icon">📡</span>
+                <span class="app-name">Quick Share</span>
+                <span class="app-pkg">com.samsung.android.app.sharelive</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.honeyboard;end" target="_blank" rel="noopener">
+                <span class="app-icon">⌨️</span>
+                <span class="app-name">Samsung Keyboard</span>
+                <span class="app-pkg">com.samsung.android.honeyboard</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.email.provider;end" target="_blank" rel="noopener">
+                <span class="app-icon">📧</span>
+                <span class="app-name">Samsung Email</span>
+                <span class="app-pkg">com.samsung.android.email.provider</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.tips;end" target="_blank" rel="noopener">
+                <span class="app-icon">💡</span>
+                <span class="app-name">Samsung Tips</span>
+                <span class="app-pkg">com.samsung.android.app.tips</span>
+            </a>
+        </div>
+
+        <!-- ============ GOOGLE / AOSP ============ -->
+        <div class="section-title">
+            <span>🤖</span> Google & AOSP
+        </div>
+        <div class="grid">
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.chrome;end" target="_blank" rel="noopener">
+                <span class="app-icon">🌐</span>
+                <span class="app-name">Chrome</span>
+                <span class="app-pkg">com.android.chrome</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.gm;end" target="_blank" rel="noopener">
+                <span class="app-icon">✉️</span>
+                <span class="app-name">Gmail</span>
+                <span class="app-pkg">com.google.android.gm</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.messaging;end" target="_blank" rel="noopener">
+                <span class="app-icon">💬</span>
+                <span class="app-name">Messages</span>
+                <span class="app-pkg">com.google.android.apps.messaging</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.dialer;end" target="_blank" rel="noopener">
+                <span class="app-icon">📞</span>
+                <span class="app-name">Phone</span>
+                <span class="app-pkg">com.android.dialer</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.camera;end" target="_blank" rel="noopener">
+                <span class="app-icon">📷</span>
+                <span class="app-name">Camera</span>
+                <span class="app-pkg">com.android.camera</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.photos;end" target="_blank" rel="noopener">
+                <span class="app-icon">🖼️</span>
+                <span class="app-name">Google Photos</span>
+                <span class="app-pkg">com.google.android.apps.photos</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.youtube;end" target="_blank" rel="noopener">
+                <span class="app-icon">▶️</span>
+                <span class="app-name">YouTube</span>
+                <span class="app-pkg">com.google.android.youtube</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.maps;end" target="_blank" rel="noopener">
+                <span class="app-icon">🗺️</span>
+                <span class="app-name">Google Maps</span>
+                <span class="app-pkg">com.google.android.apps.maps</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.googlequicksearchbox;end" target="_blank" rel="noopener">
+                <span class="app-icon">🔍</span>
+                <span class="app-name">Google</span>
+                <span class="app-pkg">com.google.android.googlequicksearchbox</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.docs;end" target="_blank" rel="noopener">
+                <span class="app-icon">📄</span>
+                <span class="app-name">Google Drive</span>
+                <span class="app-pkg">com.google.android.apps.docs</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.youtube.music;end" target="_blank" rel="noopener">
+                <span class="app-icon">🎵</span>
+                <span class="app-name">YT Music</span>
+                <span class="app-pkg">com.google.android.apps.youtube.music</span>
+            </a>
+            <a class="app-btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.google.android.apps.podcasts;end" target="_blank" rel="noopener">
+                <span class="app-icon">🎙️</span>
+                <span class="app-name">Google Podcasts</span>
+                <span class="app-pkg">com.google.android.apps.p
